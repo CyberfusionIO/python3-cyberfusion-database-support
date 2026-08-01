@@ -3,7 +3,10 @@
 import os
 import secrets
 import string
+import urllib.parse
 from typing import Any, Callable, Optional, TypeVar, Union, cast
+
+from sqlalchemy.engine import URL
 
 F = TypeVar("F", bound=Callable[..., Any])
 
@@ -44,29 +47,32 @@ def _generate_mariadb_dsn(
     password: Optional[str] = None,
     database_name: Optional[str] = None,
 ) -> str:
-    """Generate MariaDB DSN."""
-    _host_is_socket = get_host_is_socket(host)
+    """Generate MariaDB DSN.
 
-    string = f"mysql+pymysql://{username}"
+    Uses SQLAlchemy's ``URL.create`` so every component is URL-encoded correctly.
+    Encoding by hand is error-prone: e.g. an '@' in the password would otherwise
+    be parsed as the userinfo/host separator, corrupting the host.
+    """
+    tcp_host: Optional[str] = None
+    port: Optional[int] = None
+    query: dict[str, str] = {}
 
-    if password:
-        string += f":{password}"
-
-    if not _host_is_socket:
-        string += f"@{host}"
+    if get_host_is_socket(host):
+        query["unix_socket"] = host
     else:
-        string += "@"
+        split = urllib.parse.urlsplit("//" + host)
+        tcp_host = split.hostname
+        port = split.port
 
-    if database_name:
-        string += f"/{database_name}"
-    else:
-        if _host_is_socket:
-            string += "/"
-
-    if _host_is_socket:
-        string += f"?unix_socket={host}"
-
-    return string
+    return URL.create(
+        "mysql+pymysql",
+        username=username,
+        password=password,
+        host=tcp_host,
+        port=port,
+        database=database_name,
+        query=query,
+    ).render_as_string(hide_password=False)
 
 
 def generate_random_string() -> str:
