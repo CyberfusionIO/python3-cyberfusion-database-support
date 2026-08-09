@@ -98,7 +98,11 @@ class InnodbReportGenerator(ReportGeneratorInterface):
             result.append(
                 DatabaseInnodbDataLengths(
                     name=database_name,
-                    tables_data_lengths=tables_data_lengths,
+                    tables_data_lengths=sorted(
+                        tables_data_lengths,
+                        key=lambda table_data_lengths: table_data_lengths.total_length_bytes,
+                        reverse=True,
+                    ),
                     total_length_bytes=total_length_bytes,
                 )
             )
