@@ -1,27 +1,30 @@
 [build-system]
-requires = ["setuptools"]
+requires = [
+    "setuptools",
+]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "python3-cyberfusion-database-support"
-version = "3.6"
+version = "3.6.1"
 description = "Library for MariaDB and PostgreSQL."
 readme = "README.md"
 authors = [
     { name = "Cyberfusion", email = "support@cyberfusion.io" },
 ]
 dependencies = [
-    "psycopg2-binary==2.9.11",
-    "PyMySQL==1.1.2",
-    "SQLAlchemy==2.0.48",
-    "SQLAlchemy-Utils==0.41.1",
-    "python3-cyberfusion-common~=2.12",
-    "pydantic==2.12.5",
-    "typer==0.23.1",
+    "psycopg2-binary>=2.9,<3.0",
+    "PyMySQL>=1.1,<2.0",
+    "SQLAlchemy>=2.0,<3.0",
+    # Regression in 0.42.0: https://github.com/kvesteri/sqlalchemy-utils/pull/796
+    "SQLAlchemy-Utils>=0.41,<0.42",
+    "python3-cyberfusion-common>=2.12,<3.0",
+    "pydantic>=2.12,<3.0",
+    "typer>=0.23,<0.24",
 ]
 
 [project.scripts]
 mariadb-wait-wsrep-ready = "cyberfusion.DatabaseSupport.scripts.wait_wsrep_ready:app"
 
 [project.urls]
-"Source" = "https://github.com/CyberfusionIO/python3-cyberfusion-database-support"
+Source = "https://github.com/CyberfusionIO/python3-cyberfusion-database-support"
