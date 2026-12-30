@@ -1,3 +1,9 @@
+python3-cyberfusion-database-support (3.6.2) unstable; urgency=medium
+
+  * Narrow SQLAlchemy dependency version to fix incompatibility
+
+ -- William Edwards <wedwards@cyberfusion.nl>  Wed, 30 Dec 2026 11:14:50 +0000
+
 python3-cyberfusion-database-support (3.6.1) unstable; urgency=medium
 
   * Don't pin library versions to exact versions
